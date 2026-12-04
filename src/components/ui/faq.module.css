@@ -1,0 +1,110 @@
+/*
+  FAQ rows: native <details class="faq"> (globals.css animates the content
+  height where supported). The plus is drawn with two bars and turns a
+  quarter on hover (all within 300ms), then settles into a cross when the answer is open.
+*/
+
+.item {
+  border-bottom: 1px solid var(--c-line);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 24px;
+  padding-block: 22px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.question {
+  display: block;
+  max-width: 34ch;
+  transition:
+    transform 200ms var(--ease-out),
+    color 200ms var(--ease-out);
+}
+
+/* One line box of the question tall, so the plus centers on the first line. */
+.plus {
+  position: relative;
+  display: block;
+  width: 1.1em;
+  height: 1.1em;
+  transition: transform 250ms var(--ease-out);
+}
+
+.bar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.72em;
+  height: 2px;
+  margin: -1px 0 0 -0.36em;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.bar + .bar {
+  transform: rotate(90deg);
+}
+
+.answer {
+  padding-bottom: 32px;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 250ms var(--ease-out),
+    transform 300ms var(--ease-out);
+}
+
+.item[open] .answer {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .summary:hover .question {
+    color: var(--c-accent-ink);
+    transform: translateX(6px);
+  }
+
+  .summary:hover .plus {
+    transform: rotate(90deg);
+  }
+}
+
+.item[open] .plus {
+  transform: rotate(45deg);
+}
+
+@media (hover: hover) {
+  .item[open] > .summary:hover .plus {
+    transform: rotate(135deg);
+  }
+}
+
+@media (min-width: 768px) {
+  .summary {
+    gap: 40px;
+    padding-block: 26px;
+  }
+
+  .answer {
+    padding-bottom: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .question,
+  .plus,
+  .answer {
+    transition: none;
+  }
+
+  .answer {
+    opacity: 1;
+    transform: none;
+  }
+}

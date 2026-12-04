@@ -1,0 +1,351 @@
+@import "tailwindcss";
+
+/*
+  FURNITURE TEMPLATE TOKENS (see docs/DESIGN.md, "Furniture template")
+  -------------------------------------------------------------------
+  SEA Mobileri: the colours of their logo. accent = the crimson of the angular "S" mark
+  (sampled #BB204A from the 407px logo), ink = the near-black of "SEA MOBILERI", tinted a little
+  toward the crimson. Ratios (WCAG, computed with a script): see each line.
+  The page stays white: no coloured section backgrounds; surface-2 only inside components
+  (inputs, photo placeholders, the lightbox caption).
+*/
+:root {
+  --c-bg: #ffffff;
+  --c-surface: #ffffff;
+  /* Inputs and photo placeholders only. */
+  --c-surface-2: #f7f5f5;
+  /* Text, the dark button (17.7:1 on white). */
+  --c-ink: #1c1719;
+  /* Secondary text (7.1:1 on white, 6.6:1 on surface-2). */
+  --c-muted: #5e5659;
+  /* Hairlines between rows and sections. */
+  --c-line: #e7e2e3;
+  /* The logo crimson: primary button, active chip, current nav bar. White text on it 6.1:1. */
+  --c-accent: #bb204a;
+  /* Primary button hover: a darker crimson (white text 8.0:1). */
+  --c-accent-hover: #9c1a3d;
+  /* Accent for small text and the focus ring on white (6.1:1). */
+  --c-accent-ink: #bb204a;
+  /* Text on the accent. */
+  --c-on-accent: #ffffff;
+  --c-danger: #a3231f;
+  --c-success: #1e7a46;
+  --shadow-tint: 336 9% 10%;
+
+  /* One radius per site: small and square-cornered, like the angular mark. */
+  --radius-btn: 2px;
+  --radius-media: 2px;
+  /* Headings a little wider than Archivo's normal, echoing the wide geometric wordmark (Poppins). */
+  --heading-stretch: 104%;
+  --header-h: 72px;
+  --tabbar-h: 0px;
+
+  color-scheme: light;
+}
+
+@media (width < 768px) {
+  :root {
+    --header-h: 64px;
+    /* Room at the bottom for the floating call / WhatsApp bar. */
+    --tabbar-h: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-accent: var(--c-accent);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-on-accent: var(--c-on-accent);
+  --color-danger: var(--c-danger);
+  --color-success: var(--c-success);
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --radius-btn: var(--radius-btn);
+  --radius-media: var(--radius-media);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ---------- Layout ---------- */
+
+/* Page container: 1280px max, 24px gutters inside grids. */
+@utility page-x {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  @media (width >= 768px) {
+    padding-inline: 32px;
+  }
+  @media (width >= 1280px) {
+    padding-inline: 48px;
+  }
+}
+
+/* Section rhythm (blueprint: 64px phones, 96-120px laptops). */
+@utility section-y {
+  padding-block: 64px;
+  @media (width >= 768px) {
+    padding-block: 96px;
+  }
+  @media (width >= 1024px) {
+    padding-block: 112px;
+  }
+}
+@utility section-y-sm {
+  padding-block: 48px;
+  @media (width >= 1024px) {
+    padding-block: 72px;
+  }
+}
+
+/* ---------- Typography (Archivo variable: wdth 62-125, wght 100-900) ----------
+   Blueprint scale (desktop / phone): H1 56 / 34, H2 32 / 26, H3 20 / 18, body 18 / 16,
+   captions 14-15. Weights 400 body, 500 buttons and labels, 600 headings. Sentence case. */
+
+@utility type-h1 {
+  font-size: clamp(2.125rem, 1.55rem + 2.1vw, 3.5rem);
+  line-height: 1.1;
+  font-weight: 600;
+  font-stretch: var(--heading-stretch);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+@utility type-h2 {
+  font-size: clamp(1.625rem, 1.45rem + 0.6vw, 2rem);
+  line-height: 1.2;
+  font-weight: 600;
+  font-stretch: var(--heading-stretch);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+@utility type-h3 {
+  font-size: clamp(1.125rem, 1.07rem + 0.2vw, 1.25rem);
+  line-height: 1.3;
+  font-weight: 600;
+  font-stretch: var(--heading-stretch);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+@utility type-lead {
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  line-height: 1.6;
+  font-weight: 400;
+  text-wrap: pretty;
+}
+@utility type-small {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+/* Captions under photos. */
+@utility type-caption {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+@utility type-num {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* The only shadow: things that float above the page (mobile contact bar, open header). */
+@utility shadow-float {
+  box-shadow:
+    0 1px 2px hsl(var(--shadow-tint) / 0.06),
+    0 14px 36px -14px hsl(var(--shadow-tint) / 0.3);
+}
+
+/* ---------- Base ---------- */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--header-h) + 16px);
+    interpolate-size: allow-keywords;
+  }
+
+  body {
+    background: var(--c-bg);
+    color: var(--c-ink);
+    font-family: var(--font-sans);
+    font-size: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+    line-height: 1.6;
+    font-weight: 400;
+    font-kerning: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    padding-bottom: var(--tabbar-h);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 600;
+  }
+
+  button:not(:disabled),
+  select,
+  summary,
+  [role="button"],
+  label:has(> input[type="radio"]),
+  label:has(> input[type="checkbox"]) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: var(--c-accent);
+    color: var(--c-on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--c-accent-ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* ---------- FAQ: native accordion. Content height animates where supported. ---------- */
+details.faq::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  transition:
+    block-size 250ms var(--ease-out),
+    content-visibility 250ms allow-discrete;
+}
+details.faq[open]::details-content {
+  block-size: auto;
+}
+details.faq summary {
+  list-style: none;
+}
+details.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  details.faq::details-content {
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@layer components {
+/* ---------- Buttons: 48px tall, one radius, verbs on the label ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.375rem;
+  border-radius: var(--radius-btn);
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: transform 150ms var(--ease-out), background-color 200ms var(--ease-out), color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+.btn:active { transform: scale(0.98); }
+/* Primary: the accent. Hover goes darker, so the text keeps its contrast. */
+.btn-primary { background: var(--c-accent); color: var(--c-on-accent); }
+.btn-primary:hover { background: var(--c-accent-hover); }
+.btn-dark { background: var(--c-ink); color: #fff; }
+.btn-dark:hover { background: color-mix(in oklch, var(--c-ink) 84%, white); }
+/* Secondary: outlined in ink. */
+.btn-line { color: var(--c-ink); box-shadow: inset 0 0 0 1.5px var(--c-ink); }
+.btn-line:hover { background: var(--c-ink); color: #fff; }
+}
+
+/* Optional strip of brands / materials (config.sections.marquee; off by default, blueprint §11). */
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee-track { animation: marquee 40s linear infinite; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
+.marquee[data-paused] .marquee-track { animation-play-state: paused; }
+
+/* ---------- Header state ---------- */
+.site-header { transition: box-shadow 200ms var(--ease-out); }
+.site-header[data-scrolled] { box-shadow: 0 6px 24px -12px hsl(var(--shadow-tint) / 0.18); }
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.75rem -1px;
+  height: 2px;
+  background: var(--c-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 200ms var(--ease-out);
+}
+.nav-link:hover::after { transform: scaleX(1); }
+/* The current page: an accent bar on the header's bottom hairline. */
+.nav-link[aria-current="page"]::after { transform: scaleX(1); background: var(--c-accent); height: 3px; }
+
+/* ---------- Motion: one load settle for the opening photo, 200-300ms, transform/opacity only ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes frame-in { from { opacity: 0; transform: scale(0.99); } to { opacity: 1; transform: none; } }
+  @keyframes rise-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .hero-frame { animation: frame-in 300ms var(--ease-out) 80ms both; }
+  .hero-actions { animation: rise-in 250ms var(--ease-out) 120ms both; }
+  .wall-in > * { animation: frame-in 300ms var(--ease-out) both; }
+  .wall-in > :nth-child(1) { animation-delay: 80ms; }
+  .wall-in > :nth-child(2) { animation-delay: 130ms; }
+  .wall-in > :nth-child(3) { animation-delay: 180ms; }
+
+  /* The process line draws from the left once (a line that means something: the order of the steps). */
+  html.motion [data-stagger] .grow-x {
+    transform-origin: left center;
+    transition: transform 300ms var(--ease-out) 100ms;
+  }
+  html.motion [data-stagger]:not([data-in]) .grow-x { transform: scaleX(0); }
+
+  /* Content swapped in place (lightbox photo, filtered grid) crossfades. */
+  @keyframes swap-in { from { opacity: 0; } to { opacity: 1; } }
+  .swap-in { animation: swap-in 200ms var(--ease-out) both; }
+}
+
+/* ---------- Lightbox ---------- */
+.viewer { max-width: none; max-height: none; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; }
+/* ::backdrop does not see :root custom properties in every browser: a literal near-black. */
+.viewer::backdrop { background: rgb(22 20 18 / 0.94); }
+@media (prefers-reduced-motion: no-preference) {
+  .viewer[open] .viewer-stage { animation: frame-in 200ms var(--ease-out) both; }
+  .viewer[open]::backdrop { animation: fade 200ms var(--ease-out) both; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+}
+.viewer :focus-visible { outline-color: #fff; }
+
+@layer components {
+/* ---------- Components (docs/DESIGN.md) ---------- */
+
+/* Photo frame: every photo sits in one, with a placeholder tone while it loads. */
+.tile { position: relative; overflow: hidden; border-radius: var(--radius-media); background: var(--c-surface-2); }
+.tile img { transition: transform 300ms var(--ease-out); }
+
+/* Card = photo + caption below + one link. The whole card is the link; no box around it. */
+.card:hover .tile img { transform: scale(1.025); }
+.card-title { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 5px; transition: text-decoration-color 200ms var(--ease-out); }
+.card:hover .card-title, .card:focus-visible .card-title { text-decoration-color: currentColor; }
+.card:focus-visible { outline-offset: 4px; }
+
+/* Text link with a quiet underline that thickens on hover. */
+.text-link { font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; transition: text-decoration-thickness 150ms var(--ease-out), color 150ms var(--ease-out); }
+.text-link:hover, a:hover .text-link, .card:hover .text-link { text-decoration-thickness: 2px; }
+
+/* Hairline definition lists (showroom block, contact lines, options). */
+.facts > * + * { border-top: 1px solid var(--c-line); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile img, .card:hover .tile img { transform: none; transition: none; }
+}

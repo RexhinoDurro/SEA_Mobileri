@@ -1,0 +1,13 @@
+# Self-hosting: `docker compose up -d --build`. Nginx on the host proxies the domain -> 127.0.0.1:<port>.
+# SEA Mobileri: host port 3235, demo URL https://seamobileri.direktmarketing.dev.
+# Optional .env next to this file: LEAD_WEBHOOK_URL=... (where the quote form sends requests;
+# without it the form hands the request over to WhatsApp).
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: https://seamobileri.direktmarketing.dev
+    restart: unless-stopped
+    env_file: [{ path: .env, required: false }]
+    ports: ["127.0.0.1:3235:3000"]
