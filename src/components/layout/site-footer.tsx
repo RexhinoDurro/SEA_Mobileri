@@ -7,6 +7,7 @@ import { categories } from "@/content/categories";
 import { addressLine, site, whatsappLink } from "@/content/site";
 import { Logo } from "@/components/ui/logo";
 import { LanguageSwitch } from "./language-switch";
+import { waDisplay } from "@/components/v3/wa";
 
 const link = "inline-flex min-h-11 items-center text-muted transition-colors duration-150 hover:text-ink lg:min-h-9";
 
@@ -60,7 +61,7 @@ export function SiteFooter({ locale, dict, links }: { locale: Locale; dict: Dict
             <h2 className="type-small font-semibold">{f.contact}</h2>
             <ul className="mt-2">
               <li><a href={site.contact.phoneHref} className={`${link} type-num`}>{site.contact.phoneDisplay}</a></li>
-              <li><a href={whatsappLink(dict.wa.general)} className={link}>WhatsApp</a></li>
+              <li><a href={whatsappLink(dict.wa.general)} className={link}><span>WhatsApp <span className="type-num whitespace-nowrap">{waDisplay()}</span></span></a></li>
               {site.contact.email ? <li><a href={`mailto:${site.contact.email}`} className={link}>{site.contact.email}</a></li> : null}
               {site.socials.map((s) => (
                 <li key={s.id}><a href={s.href} className={link}>{s.label}</a></li>

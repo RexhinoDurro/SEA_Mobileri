@@ -12,6 +12,7 @@ import { isStock } from "@/content/media";
 import { PageHead } from "@/components/ui/page-head";
 import { ProjectBrowser } from "@/components/sections/project-browser";
 import { ClosingCta } from "@/components/sections/closing-cta";
+import { closingPhoto } from "@/components/v3/kit";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -46,7 +47,7 @@ export default async function ProjectsPage() {
           {projects.some((p) => p.photos.some(isStock)) ? <p className="type-caption mt-10 text-center text-muted">{t.stockNote}</p> : null}
         </div>
       </section>
-      <ClosingCta locale={locale} dict={dict} message={dict.wa.general} />
+      <ClosingCta locale={locale} dict={dict} message={dict.wa.general} photo={closingPhoto([], 3)} />
     </>
   );
 }

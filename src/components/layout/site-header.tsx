@@ -10,6 +10,7 @@ import { addressLine, site, whatsappLink } from "@/content/site";
 import { Logo } from "@/components/ui/logo";
 import { CloseIcon, MenuIcon, PhoneIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { LanguageSwitch } from "./language-switch";
+import { WaText, waDisplay, waLabel, waSameAsPhone } from "@/components/v3/wa";
 
 /**
  * Blueprint §1. Laptops: logo left, the page links centred (the current one carries the accent
@@ -82,14 +83,16 @@ export function SiteHeader({ locale, dict, links }: { locale: Locale; dict: Dict
         </nav>
 
         <div className="flex items-center justify-end gap-2 lg:gap-4">
-          <a href={site.contact.phoneHref} className="type-num hidden min-h-11 items-center text-[0.9375rem] font-medium whitespace-nowrap underline decoration-line underline-offset-4 hover:decoration-ink min-[1400px]:inline-flex">
-            {site.contact.phoneDisplay}
-          </a>
+          {waSameAsPhone() ? null : (
+            <a href={site.contact.phoneHref} className="type-num hidden min-h-11 items-center text-[0.9375rem] font-medium whitespace-nowrap underline decoration-line underline-offset-4 hover:decoration-ink min-[1400px]:inline-flex">
+              {site.contact.phoneDisplay}
+            </a>
+          )}
           <LanguageSwitch locale={locale} className="hidden lg:flex" />
-          <a href={whatsappLink(dict.wa.general)} className="btn btn-primary hidden !min-h-11 !px-4 text-[0.9375rem] lg:inline-flex">
+          <a href={whatsappLink(dict.wa.general)} className="btn btn-primary hidden !min-h-11 !px-4 text-[0.9375rem] lg:inline-flex" aria-label={waLabel(dict.cta.whatsapp)}>
             <WhatsAppIcon className="size-4" />
-            <span className="hidden xl:inline">{dict.cta.whatsapp}</span>
-            <span className="xl:hidden">{dict.cta.whatsappShort}</span>
+            <span className="hidden xl:inline">{dict.cta.whatsappShort}</span>
+            <span className="type-num">{waDisplay()}</span>
           </a>
           <button
             type="button"
@@ -123,7 +126,7 @@ export function SiteHeader({ locale, dict, links }: { locale: Locale; dict: Dict
             <div className="mt-8 grid gap-3 border-t border-ink pt-6">
               <a href={whatsappLink(dict.wa.general)} className="btn btn-primary">
                 <WhatsAppIcon className="size-5" />
-                {dict.cta.whatsapp}
+                <WaText label={dict.cta.whatsapp} />
               </a>
               <a href={site.contact.phoneHref} className="btn btn-line">
                 <PhoneIcon className="size-5" />

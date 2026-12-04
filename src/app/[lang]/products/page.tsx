@@ -8,6 +8,7 @@ import { categories } from "@/content/categories";
 import { PageHead } from "@/components/ui/page-head";
 import { CategoryGrid } from "@/components/sections/category-grid";
 import { ClosingCta } from "@/components/sections/closing-cta";
+import { closingPhoto } from "@/components/v3/kit";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -28,10 +29,12 @@ export default async function ProductsPage() {
       {config.sections.madeOrReady ? (
         <section aria-labelledby="made-title" className="section-y border-t border-line">
           <div className="page-x">
-            <h2 id="made-title" className="type-h2">{m.title}</h2>
+            <div className="v3-mark">
+              <h2 id="made-title" className="type-h2">{m.title}</h2>
+            </div>
             <div className="mt-10 grid gap-x-6 gap-y-8 md:grid-cols-2">
               {[m.custom, m.ready].map((b) => (
-                <div key={b.title} className="border-t border-ink pt-5">
+                <div key={b.title} className="v3-tick border-t border-line pt-6">
                   <h3 className="type-h3">{b.title}</h3>
                   <p className="mt-2 max-w-[46ch] text-muted">{b.text}</p>
                 </div>
@@ -40,7 +43,7 @@ export default async function ProductsPage() {
           </div>
         </section>
       ) : null}
-      <ClosingCta locale={locale} dict={dict} />
+      <ClosingCta locale={locale} dict={dict} photo={closingPhoto([], 2)} />
     </>
   );
 }

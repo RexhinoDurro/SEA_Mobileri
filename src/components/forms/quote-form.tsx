@@ -7,6 +7,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { submitQuote, type QuoteState } from "@/app/actions";
 import { whatsappLink } from "@/content/site";
 import { WhatsAppIcon } from "@/components/ui/icons";
+import { WaText, waDisplay } from "@/components/v3/wa";
 
 const initial: QuoteState = { status: "idle" };
 const PHONE = /^\+?[\d\s().-]{7,20}$/;
@@ -61,7 +62,7 @@ export function QuoteForm({ locale, dict, choices, source }: { locale: Locale; d
         <p className="mt-3 max-w-[46ch] text-muted">{state.status === "whatsapp" ? t.successWhatsapp : t.successUrgent}</p>
         <a href={whatsappLink(state.status === "whatsapp" ? summary(state, dict) : dict.wa.general)} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-6">
           <WhatsAppIcon className="size-5" />
-          {state.status === "whatsapp" ? t.openChat : dict.cta.whatsapp}
+          <WaText label={state.status === "whatsapp" ? t.openChat : dict.cta.whatsapp} />
         </a>
       </div>
     );
@@ -251,7 +252,7 @@ export function QuoteForm({ locale, dict, choices, source }: { locale: Locale; d
         </button>
         <a href={whatsappLink(dict.wa.general)} className="text-link inline-flex min-h-11 items-center gap-2">
           <WhatsAppIcon className="size-4" />
-          {t.orWhatsapp}
+          <span>{t.orWhatsapp} <span className="type-num whitespace-nowrap">{waDisplay()}</span></span>
         </a>
       </div>
       <p className="type-small -mt-2 text-muted">

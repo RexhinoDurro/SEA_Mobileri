@@ -1,6 +1,7 @@
 import type { Dictionary } from "@/i18n/dictionaries";
 import { site, whatsappLink } from "@/content/site";
 import { PhoneIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { waLabel } from "@/components/v3/wa";
 
 /** Phones: two equal buttons always one tap away (blueprint §1). No chat bubble, no pop-up. */
 export function FloatingContact({ dict }: { dict: Dictionary }) {
@@ -10,7 +11,7 @@ export function FloatingContact({ dict }: { dict: Dictionary }) {
         <PhoneIcon className="size-5" />
         {dict.cta.callShort}
       </a>
-      <a href={whatsappLink(dict.wa.general)} className="btn btn-primary !min-h-12 text-[0.95rem]">
+      <a href={whatsappLink(dict.wa.general)} className="btn btn-primary !min-h-12 text-[0.95rem]" aria-label={waLabel(dict.cta.whatsappShort)}>
         <WhatsAppIcon className="size-5" />
         {dict.cta.whatsappShort}
       </a>

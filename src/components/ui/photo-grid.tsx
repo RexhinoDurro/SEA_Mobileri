@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ChevronIcon, CloseIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { sizeOf } from "@/lib/photos";
+import { waDisplay } from "@/components/v3/wa";
 
 export type Slide = { src: string; alt: string; w: number; h: number };
 export type Tile = {
@@ -23,13 +25,60 @@ export type Tile = {
 };
 type Labels = { open: string; close: string; prev: string; next: string; of: string };
 
+/** Numeric width/height of the grid's tile ratio class. */
+function ratioOf(cls: string) {
+  const m = cls.match(/aspect-\[(\d+)\/(\d+)\]/);
+  return m ? Number(m[1]) / Number(m[2]) : 1;
+}
+
+type Cell = { i: number; feature: boolean; right: boolean; wide: boolean };
+
 /**
- * Equal tiles in one ratio (blueprint §8.1), three across on laptops and two on phones, leftovers
- * centred. Every tile opens a native modal dialog: arrows and Left/Right keys step through the
- * tile's photos with a "3 / 12" counter, Escape closes, a swipe works on touch, and focus goes
- * back to the tile. The enlarged photo is never shown wider than its real size.
+ * Bento plan (design v3): tiles in groups of six (or three), the first of each group large (two by
+ * two on laptops, full width on phones), alternating sides. A tile only becomes large when its photo
+ * is big enough for the large frame (never upscaled); a group without one stays equal. One or two
+ * tiles left over sit centred under the groups.
  */
-export function PhotoGrid({ tiles, slides: shared = [], ratio, labels, cols = 3, className = "" }: { tiles: Tile[]; slides?: Slide[]; ratio: string; labels: Labels; cols?: 3 | 4; className?: string }) {
+function plan(tiles: Tile[], ratio: number): { cells: Cell[]; rest: number[] } {
+  const cellW = 379;
+  const fw = cellW * 2 + 24;
+  const fh = (cellW / ratio) * 2 + 24;
+  const big = (t: Tile) => {
+    const s = sizeOf(t.cover);
+    return !!s && Math.max(fw / s.w, fh / s.h) <= 1.01;
+  };
+  const cells: Cell[] = [];
+  let k = 0;
+  let g = 0;
+  while (tiles.length - k >= 3) {
+    const size = tiles.length - k >= 6 ? 6 : 3;
+    const group = Array.from({ length: size }, (_, j) => k + j);
+    const f = group.findIndex((i) => big(tiles[i]));
+    if (f > 0) group.unshift(...group.splice(f, 1));
+    const hasFeature = f >= 0;
+    group.forEach((i, j) =>
+      cells.push({
+        i,
+        feature: hasFeature && j === 0,
+        right: hasFeature && j === 0 && g % 2 === 1,
+        // Phones (two columns): the last tile spans both when the group would leave it alone.
+        wide: j === size - 1 && (hasFeature ? size === 6 : size === 3),
+      }),
+    );
+    k += size;
+    g += 1;
+  }
+  return { cells, rest: Array.from({ length: tiles.length - k }, (_, j) => k + j) };
+}
+
+/**
+ * Project and gallery photos as a bento grid (design v3): one large tile per group, captions over
+ * the photo's darkened lower edge, a 1.04 zoom on hover. Every tile opens a native modal dialog:
+ * arrows and Left/Right keys step through the tile's photos with a "3 / 12" counter, Escape
+ * closes, a swipe works on touch, and focus goes back to the tile. The enlarged photo is never
+ * shown wider than its real size. `cols` is accepted for older callers and ignored.
+ */
+export function PhotoGrid({ tiles, slides: shared = [], ratio, labels, className = "" }: { tiles: Tile[]; slides?: Slide[]; ratio: string; labels: Labels; cols?: 3 | 4; className?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const touchX = useRef<number | null>(null);
@@ -48,33 +97,57 @@ export function PhotoGrid({ tiles, slides: shared = [], ratio, labels, cols = 3,
   }, []);
 
   if (!tiles.length) return null;
-  const width = cols === 4 ? "w-[calc((100%-1rem)/2)] sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4.5rem)/4)]" : "w-[calc((100%-1rem)/2)] sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]";
   const s = slides[active.slide] ?? slides[0];
+  const { cells, rest } = plan(tiles, ratioOf(ratio));
+
+  const button = (i: number, sizes: string, feature = false) => {
+    const t = tiles[i];
+    return (
+      <button
+        type="button"
+        onClick={(e) => {
+          opener.current = e.currentTarget;
+          setActive({ tile: i, slide: t.start ?? 0 });
+          dialog.current?.showModal();
+        }}
+        aria-label={`${labels.open}: ${t.title ?? (t.slides.length ? t.slides : shared)[t.start ?? 0]?.alt ?? ""}`}
+        className="v3-hover v3-tile"
+      >
+        <span className={`v3-shot ${ratio}`}>
+          <Image src={t.cover} alt="" fill sizes={sizes} className="object-cover" style={{ objectPosition: t.focus ?? "center" }} />
+        </span>
+        {t.title || t.meta ? (
+          <span className="v3-caption">
+            {t.title ? <span className={`v3-caption-title ${feature ? "type-h3" : ""}`}>{t.title}</span> : <span />}
+            {t.meta ? <span className="v3-caption-meta">{t.meta}</span> : null}
+          </span>
+        ) : null}
+      </button>
+    );
+  };
 
   return (
     <>
-      <ul className={`flex flex-wrap justify-center gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 ${className}`}>
-        {tiles.map((t, i) => (
-          <li key={t.key} className={`${width} swap-in`}>
-            <button
-              type="button"
-              onClick={(e) => {
-                opener.current = e.currentTarget;
-                setActive({ tile: i, slide: t.start ?? 0 });
-                dialog.current?.showModal();
-              }}
-              aria-label={`${labels.open}: ${t.title ?? (t.slides.length ? t.slides : shared)[t.start ?? 0]?.alt ?? ""}`}
-              className="card block w-full text-left"
-            >
-              <span className={`tile block ${ratio}`}>
-                <Image src={t.cover} alt="" fill sizes={cols === 4 ? "(min-width: 1024px) 25vw, 50vw" : "(min-width: 1280px) 380px, (min-width: 1024px) 33vw, 50vw"} className="object-cover" style={{ objectPosition: t.focus ?? "center" }} />
-              </span>
-              {t.title ? <span className="card-title mt-3 block font-semibold leading-snug">{t.title}</span> : null}
-              {t.meta ? <span className="type-caption mt-1 block text-muted">{t.meta}</span> : null}
-            </button>
-          </li>
-        ))}
-      </ul>
+      <div className={className}>
+        {cells.length ? (
+          <ul className="v3-bento">
+            {cells.map((c) => (
+              <li key={tiles[c.i].key} className={`swap-in ${c.feature ? "is-feature" : ""} ${c.right ? "is-right" : ""} ${c.wide ? "is-wide" : ""}`}>
+                {button(c.i, c.feature ? "(min-width: 1280px) 784px, (min-width: 1024px) 66vw, 100vw" : c.wide ? "(min-width: 1024px) 380px, 100vw" : "(min-width: 1280px) 380px, (min-width: 1024px) 33vw, 50vw", c.feature)}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {rest.length ? (
+          <ul className={`v3-rest ${cells.length ? "mt-3 sm:mt-4 lg:mt-6" : ""}`}>
+            {rest.map((i) => (
+              <li key={tiles[i].key} className="swap-in">
+                {button(i, "(min-width: 1280px) 380px, (min-width: 1024px) 33vw, 50vw")}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
 
       <dialog
         ref={dialog}
@@ -125,6 +198,7 @@ export function PhotoGrid({ tiles, slides: shared = [], ratio, labels, cols = 3,
                     <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 font-medium underline decoration-white/50 underline-offset-4 hover:decoration-white">
                       {l.whatsapp ? <WhatsAppIcon className="size-4" /> : null}
                       {l.label}
+                      {l.whatsapp ? <span className="type-num whitespace-nowrap">{waDisplay()}</span> : null}
                     </a>
                   ))}
                 </p>

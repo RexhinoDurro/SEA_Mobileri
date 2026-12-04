@@ -14,10 +14,12 @@ export default async function PrivacyPage() {
   return (
     <section className="section-y">
       <div className="page-x grid grid-cols-12 gap-x-6 gap-y-10">
-        <h1 className="type-h2 col-span-12 lg:col-span-4">{dict.privacy.title}</h1>
-        <div className="col-span-12 space-y-5 lg:col-span-7 lg:col-start-6">
+        <div className="v3-mark col-span-12 lg:sticky lg:top-[calc(var(--header-h)+40px)] lg:col-span-4 lg:self-start">
+          <h1 className="type-h1">{dict.privacy.title}</h1>
+        </div>
+        <div className="col-span-12 border-t border-line lg:col-span-7 lg:col-start-6">
           {dict.privacy.body.map((p) => (
-            <p key={p} className="type-lead text-muted">{p}</p>
+            <p key={p} className="type-lead border-b border-line py-6 text-muted">{p}</p>
           ))}
         </div>
       </div>
